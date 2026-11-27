@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Pixelbuch</title>
+  <meta name="description" content="Pixelbilder suchen, aus Fotos machen und auf Karopapier malen.">
+  <meta name="theme-color" content="#7C5CFF">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Pixelbuch">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ Kopfzeile ============ -->
+<header class="top" id="top">
+  <div class="brand"><img src="icons/icon-192.png" alt=""><span>Pixelbuch</span></div>
+  <button class="icon-btn" id="btn-settings" aria-label="Einstellungen">⚙️</button>
+</header>
+
+<main>
+  <!-- ============ Suchen ============ -->
+  <section class="view" id="v-suchen">
+    <div class="search-box">
+      <span>🔍</span>
+      <input id="q" type="search" placeholder="Was möchtest du malen? z. B. Katze" autocomplete="off" enterkeyhint="search">
+    </div>
+    <div class="chips" id="groups"></div>
+    <h2 id="results-title">Beliebt</h2>
+    <div class="emoji-grid" id="results"></div>
+    <p class="muted small credit">Bildchen: Emoji deines Geräts · Namen: emojibase (MIT-Lizenz)</p>
+  </section>
+
+  <!-- ============ Foto ============ -->
+  <section class="view" id="v-foto" hidden>
+    <h1>Foto zum Pixelbild machen</h1>
+    <div class="big-choices">
+      <label class="big-choice">
+        <span class="emo">📷</span><b>Foto machen</b><span class="muted">mit der Kamera</span>
+        <input type="file" accept="image/*" capture="environment" id="in-camera" hidden>
+      </label>
+      <label class="big-choice">
+        <span class="emo">🖼️</span><b>Foto auswählen</b><span class="muted">aus deinen Bildern</span>
+        <input type="file" accept="image/*" id="in-gallery" hidden>
+      </label>
+    </div>
+    <div class="tip">💡 Tipp: Am besten klappt ein einzelnes Motiv vor einem ruhigen Hintergrund – zum Beispiel dein Kuscheltier auf einer weißen Decke.</div>
+  </section>
+
+  <!-- ============ Erstellen / Einstellen ============ -->
+  <section class="view" id="v-erstellen" hidden>
+    <div class="subbar">
+      <button class="back" data-back>‹ Zurück</button>
+      <input class="title-input" id="c-title" maxlength="40" aria-label="Name des Bildes">
+    </div>
+    <div class="create-layout">
+      <div class="preview-wrap"><canvas id="c-preview"></canvas></div>
+      <div class="controls">
+        <label class="ctl">
+          <span>Größe <b id="c-size-label"></b></span>
+          <input type="range" id="c-size" min="8" max="48" step="1">
+        </label>
+        <label class="ctl">
+          <span>Farben <b id="c-colors-label"></b></span>
+          <input type="range" id="c-colors" min="2" max="12" step="1">
+        </label>
+        <div class="ctl" id="c-photo-opts">
+          <span>Ausschnitt</span>
+          <div class="seg" id="c-crop">
+            <button data-crop="full" class="on">Ganzes Bild</button>
+            <button data-crop="square">Quadrat</button>
+          </div>
+          <label class="check"><input type="checkbox" id="c-removebg"> Hintergrund weglassen</label>
+        </div>
+        <p class="fit" id="c-fit"></p>
+        <div class="legend-mini" id="c-legend"></div>
+        <button class="primary big" id="c-save">📖 Ins Buch legen &amp; los!</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Raster: Abmalen / Ausmalen ============ -->
+  <section class="view raster" id="v-raster" hidden>
+    <div class="subbar wrap">
+      <button class="back" id="r-back" aria-label="Zurück zum Buch">‹<span class="t"> Buch</span></button>
+      <div class="seg" id="r-mode">
+        <button data-mode="abmal" class="on">✏️ Abmalen</button>
+        <button data-mode="malen">🎨 Ausmalen</button>
+      </div>
+      <div class="tools">
+        <span class="tools-abmal">
+          <button class="tool" id="r-colors" title="Farben ein/aus">🌈<span class="t"> Farben</span></button>
+          <button class="tool accent" id="r-done" title="Zeile fertig">✓<span class="t"> Zeile</span> fertig</button>
+        </span>
+        <span class="tools-malen" hidden>
+          <button class="tool" id="r-undo" title="Rückgängig">↶</button>
+          <button class="tool" id="r-solution" title="Lösung zeigen">👀<span class="t"> Lösung</span></button>
+        </span>
+        <button class="tool zoombtn" id="r-zoomout" aria-label="Kleiner">−</button>
+        <button class="tool zoombtn" id="r-zoomin" aria-label="Größer">+</button>
+        <button class="tool" id="r-fit" aria-label="Ganzes Bild">⤢</button>
+      </div>
+    </div>
+    <div class="status" id="r-status"></div>
+    <div class="canvas-box"><canvas id="r-canvas"></canvas></div>
+    <div class="legend" id="r-legend"></div>
+  </section>
+
+  <!-- ============ Mein Buch ============ -->
+  <section class="view" id="v-buch" hidden>
+    <div class="cover">
+      <div>
+        <h1>Mein Pixelbuch</h1>
+        <p id="b-count"></p>
+      </div>
+      <span class="cover-emo">📖</span>
+    </div>
+    <div class="shelf" id="b-shelf"></div>
+    <div class="empty" id="b-empty" hidden>
+      <p>Dein Buch ist noch leer.</p>
+      <button class="primary" data-go="v-suchen">🔍 Bild aussuchen</button>
+    </div>
+  </section>
+
+  <!-- ============ Buchseite ============ -->
+  <section class="view" id="v-seite" hidden>
+    <div class="subbar">
+      <button class="back" data-go="v-buch">‹ Buch</button>
+      <button class="tool" id="s-prev" aria-label="Vorige Seite">◀</button>
+      <span class="pageno" id="s-no"></span>
+      <button class="tool" id="s-next" aria-label="Nächste Seite">▶</button>
+    </div>
+    <div class="page">
+      <input class="title-input page-title" id="s-title" maxlength="40" aria-label="Name des Bildes">
+      <p class="muted center" id="s-meta"></p>
+      <div class="page-cards">
+        <figure class="card">
+          <figcaption>Vorlage</figcaption>
+          <img id="s-img-pattern" alt="Vorlage">
+          <button class="primary" id="s-abmal">✏️ Abmalen</button>
+        </figure>
+        <figure class="card">
+          <figcaption>In der App ausgemalt</figcaption>
+          <img id="s-img-paint" alt="Ausgemalt">
+          <button class="primary" id="s-malen">🎨 Ausmalen</button>
+        </figure>
+        <figure class="card">
+          <figcaption>Mein Blatt</figcaption>
+          <img id="s-img-photo" alt="Foto vom gemalten Blatt" hidden>
+          <div class="photo-empty" id="s-photo-empty">📄<br><span class="muted">Fertig gemalt? Mach ein Foto von deinem Blatt!</span></div>
+          <label class="primary btn-label">📷 Foto vom Blatt
+            <input type="file" accept="image/*" id="s-photo-in" hidden>
+          </label>
+        </figure>
+      </div>
+      <button class="danger-link" id="s-delete">Seite aus dem Buch entfernen</button>
+    </div>
+  </section>
+
+  <!-- ============ Einstellungen ============ -->
+  <section class="view" id="v-einstellungen" hidden>
+    <div class="subbar"><button class="back" data-back>‹ Zurück</button><b>Einstellungen</b></div>
+    <div class="settings">
+      <h2>🖍️ Meine Stifte</h2>
+      <p class="muted">Schalte Farben aus, die du nicht hast. Tippe auf ein Farbfeld, um die Farbe an deinen Stift anzupassen.</p>
+      <div class="pens" id="pens"></div>
+      <button class="secondary" id="pens-reset">Standardfarben wiederherstellen</button>
+
+      <h2>💾 Buch sichern</h2>
+      <p class="muted">Deine Bilder sind nur auf diesem Gerät gespeichert. Sichere das Buch ab und zu in der Dateien-App oder iCloud.</p>
+      <div class="row">
+        <button class="secondary" id="backup-out">Buch sichern</button>
+        <label class="secondary btn-label">Sicherung laden<input type="file" accept="application/json,.json" id="backup-in" hidden></label>
+      </div>
+      <p class="muted small" id="storage-info"></p>
+
+      <h2>✨ Zauber-Bilder (KI)</h2>
+      <p class="muted">Kommt in Version 2: eigene Wunschmotive per KI, freigeschaltet von Mama oder Papa.</p>
+
+      <p class="muted small">Pixelbuch · Version <span id="app-version"></span></p>
+    </div>
+  </section>
+</main>
+
+<!-- ============ Navigation unten ============ -->
+<nav class="tabbar" id="tabbar">
+  <button data-go="v-suchen" class="on"><span>🔍</span>Suchen</button>
+  <button data-go="v-foto"><span>📷</span>Foto</button>
+  <button data-go="v-buch"><span>📖</span>Mein Buch</button>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
