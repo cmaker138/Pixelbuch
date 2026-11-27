@@ -5,7 +5,7 @@ import { GridView } from './grid-view.js';
 import * as lib from './library.js';
 import * as S from './search.js';
 
-export const VERSION = '1.0.0';
+export const VERSION = '1.0.1';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 
@@ -537,8 +537,12 @@ $('backup-in').addEventListener('change', async e => {
 // ======================================================================
 async function init() {
   renderGroups();
-  await S.loadEmoji();
-  showGroup('fav');
+  try {
+    await S.loadEmoji();
+    showGroup('fav');
+  } catch (e) {
+    $('results').innerHTML = `<p class="muted" style="grid-column:1/-1">Die Bilderliste konnte gerade nicht geladen werden. Bitte Internet prüfen und die App neu öffnen. (Foto und Mein Buch funktionieren trotzdem.)</p>`;
+  }
   if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !params.has('test') && !params.has('shot')) {
     navigator.serviceWorker.register('sw.js').catch(() => { /* offline-Modus nicht verfügbar */ });
   }

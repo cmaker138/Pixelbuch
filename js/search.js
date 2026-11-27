@@ -31,8 +31,18 @@ let DATA = null;
 
 export async function loadEmoji() {
   if (!DATA) {
-    const res = await fetch('data/emoji-de.json');
-    DATA = await res.json();
+    let lastErr = null;
+    for (let attempt = 0; attempt < 3 && !DATA; attempt++) {
+      try {
+        const res = await fetch('data/emoji-de.json', attempt ? { cache: 'reload' } : {});
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        DATA = await res.json();
+      } catch (e) {
+        lastErr = e;
+        await new Promise(r => setTimeout(r, 1200 * (attempt + 1)));
+      }
+    }
+    if (!DATA) throw lastErr || new Error('Bilderliste nicht geladen');
     DATA.forEach(r => { r.push(norm(r[1] + ' ' + r[2])); r.push(norm(r[1])); });
   }
   return DATA;
